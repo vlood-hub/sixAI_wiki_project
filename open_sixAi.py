@@ -127,9 +127,7 @@ def get_prompt_by_user_level(user_page_text, user_page_title, user_level):
 
 def open_ai(user_page_text, user_page_title, user_level):
     client = OpenAI(
-        api_key="sk-proj-kMSAyPBsgR8W8g_LODV3vBDGsyfMVuS-"
-                "VUagT1Tcea4rpCtUOH9yENfuF81LHklkv26RQBAYmQT3BlbkFJVm2vnF1bOji8hrcl0O02-"
-                "qvwJkyrFPsEtmMO5lWiB8LBD63qPakCPU2vX26l4VLXznAz7SYA8A"
+        api_key=""
     )
 
     prompt_by_user_level = get_prompt_by_user_level(user_page_text, user_page_title, user_level)

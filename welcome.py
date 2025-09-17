@@ -1,5 +1,9 @@
-def clear_the_screen():
+def clear_screen():
     print(chr(27) + "[2J", end="")
+
+
+def user_input_nice(text):
+    return f"{text}{DARK_GREEN}→ {RESET}"
 
 
 def print_instructions():
@@ -23,13 +27,12 @@ DARK_RED = "\033[38;5;160m"
 
 
 # Hilfsfunktion
-
 def visible_len(s):
     """Berechnet die sichtbare Länge ohne ANSI-Codes"""
     return len(re.sub(r'\033\[[0-9;]*m', '', s))
 
 
-def print_box(message_lines, frame_color=GREY, content_colors=None):
+def print_box(message_lines, frame_color=GREY, content_colors=None, alingment = 'mid'):
     """Allgemeine Box-Ausgabe mit dynamischer Breite und Zentrierung"""
     if content_colors is None:
         content_colors = [GREY]*len(message_lines)
@@ -40,17 +43,25 @@ def print_box(message_lines, frame_color=GREY, content_colors=None):
     for line, color in zip(message_lines, content_colors):
         line_len = visible_len(line)
         pad_total = width - 2 - line_len
-        left_pad = pad_total // 2
-        right_pad = pad_total - left_pad
+        if alingment == 'mid':
+            left_pad = pad_total // 2
+            right_pad = pad_total - left_pad
+        elif alingment == 'left':
+            left_pad = 1
+            right_pad = pad_total - left_pad
+        else: # right
+            left_pad = pad_total // 2
+            right_pad = 1 - left_pad
+
         print(frame_color + "║" + RESET + " "*left_pad + color + line + RESET + " "*right_pad + frame_color + "║" + RESET)
     print(bottom)
 
 
 #################### Willkommensbox ####################
-
 def welcome_box():
     lines = [
         f"Willkommen bei {DARK_ORANGE}WikiSum{GREY} !",
+        f"(eine App von {DARK_ORANGE}sixAI{GREY})",
         "",
         f"Dein smarter Helfer, ",
         f"der deine {LIGHT_ORANGE}Wikipedia Artikel{GREY} zusammenfasst.",
@@ -66,10 +77,20 @@ def welcome_box():
 
 
 def box_instructions():
-    lines = [f"{DARK_ORANGE}Beschreibgung", "Platzhalter" ]
-    print_box(lines)
-#################### Eingabebox ####################
+    lines = [f"{DARK_ORANGE}Beschreibung",
+             f"1. Gib einen Suchbegriff ein",
+             f"2. Wähle ein Thema aus der vorgeschlagenen Liste",
+             f"3. Wähle einen Level, auf dem du eine von der KI generierte Erklärung"
+             f" für zu deinem Thema ausgesuchten Artikel haben möchtest",
+             f"4. Entscheide, ob du die Erklärung in einer anderen Schwierigkeitsstufe willst",
+             f"5. Zum Schluss kannst du dein Verständnis mit einem Quiz überprüfen",
+             f"                     Viel Spaß!!!                        "
+             ]
 
+
+    print_box(lines,alingment='left')
+
+#################### Eingabebox ####################
 def input_box(prompt):
     width = max(len(prompt) + 4, 30)
     top_line = GREY + "╔" + "═" * (width - 2) + "╗" + RESET
@@ -86,7 +107,6 @@ def input_box(prompt):
     return user_input
 
 #################### ERROR-Box ####################
-
 def error_box(error_reason, additional_lines=None):
     if additional_lines is None:
         additional_lines = []
@@ -96,7 +116,6 @@ def error_box(error_reason, additional_lines=None):
 
 
 #################### Info-Box / Optionen ####################
-
 def format_option(option_text):
     """Erster Teil vor ':' fett weiß, Rest normal"""
     if ']' in option_text:
@@ -107,7 +126,7 @@ def format_option(option_text):
     return WHITE + option_text + RESET
 
 
-def info_box(lst):
+def info_box(lst, alignment='mid'):
     # if additional_options is None:
     #     additional_options = []
     message_lines = [] #[f"Du hast eingegeben: {DARK_GREEN}{user_input}{RESET}"]
@@ -118,5 +137,5 @@ def info_box(lst):
     # Weitere Optionen grau
     # for opt in additional_options:
     #     message_lines.append(GREY + opt + RESET)
-    print_box(message_lines)
+    print_box(message_lines,alingment = alignment)
 
