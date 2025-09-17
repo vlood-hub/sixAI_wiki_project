@@ -1,16 +1,3 @@
-def clear_screen():
-    print(chr(27) + "[2J", end="")
-
-
-def user_input_nice(text):
-    return f"{text}{DARK_GREEN}→ {RESET}"
-
-
-def print_instructions():
-    print("Choose a wiki theme and a Level! ")
-
-# from userinterface import welcome_box, input_box, info_box, error_box
-
 import re
 
 # ANSI-Farben
@@ -25,6 +12,9 @@ GREEN = "\033[38;5;46m"
 DARK_GREEN = "\033[38;5;28m"
 DARK_RED = "\033[38;5;160m"
 
+
+def clear_screen():
+    print(chr(27) + "[2J", end="")
 
 # Hilfsfunktion
 def visible_len(s):
@@ -78,13 +68,13 @@ def welcome_box():
 
 def box_instructions():
     lines = [f"{DARK_ORANGE}Beschreibung",
+             "",
              f"1. Gib einen Suchbegriff ein",
              f"2. Wähle ein Thema aus der vorgeschlagenen Liste",
-             f"3. Wähle einen Level, auf dem du eine von der KI generierte Erklärung"
-             f" für zu deinem Thema ausgesuchten Artikel haben möchtest",
-             f"4. Entscheide, ob du die Erklärung in einer anderen Schwierigkeitsstufe willst",
+             f"3. Wähle einen Level, auf dem du eine von der KI generierte Erklärung erhälst",
+             f"4. Entscheide, ob du die Erklärung in einer anderen Schwierigkeitsstufe möchtest",
              f"5. Zum Schluss kannst du dein Verständnis mit einem Quiz überprüfen",
-             f"                     Viel Spaß!!!                        "
+             f"                     {LIGHT_ORANGE} Viel Spaß!!!                        "
              ]
 
 
@@ -138,4 +128,12 @@ def info_box(lst, alignment='mid'):
     # for opt in additional_options:
     #     message_lines.append(GREY + opt + RESET)
     print_box(message_lines,alingment = alignment)
+
+
+def user_input_nice(text):
+    return f"{text}{DARK_GREEN}→ {RESET}"
+
+
+def print_instructions():
+    print("Choose a wiki theme and a Level! ")
 

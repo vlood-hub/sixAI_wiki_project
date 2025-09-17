@@ -1,4 +1,5 @@
 from openai import OpenAI
+import textwrap
 
 OPEN_AI_COMMON_INSTRUCTION = """
     Du bist ein exzellenter Erklärer auf DEUTSCH. Befolge diese Regeln strikt:
@@ -8,6 +9,46 @@ OPEN_AI_COMMON_INSTRUCTION = """
     • Halte die geforderten Stil- und Längenvorgaben ein.
     • Gib ausschließlich Klartext aus (kein Markdown, keine Emojis).
     • Antworte vollständig auf Deutsch."""
+
+OPEN_AI_QUIZ_INSTRUCTION = """
+    Du bist ein deutscher Quiz-Generator. Regeln (streng befolgen):
+    • Verwende AUSSCHLIESSLICH den Text im Block ZUSAMMENFASSUNG.
+    • Erfinde keine Fakten und nutze keine externen Quellen.
+    • Stelle GENAU 4 Multiple-Choice-Fragen, jede mit den Optionen A–D und GENAU einer richtigen Antwort.
+    • Stimme Wortwahl und Schwierigkeit an das Sprachniveau der ZUSAMMENFASSUNG an.
+    • Vermeide Formulierungen wie „laut Zusammenfassung“ oder „gemäß Quelle“.
+    • Gib die Ausgabe GENAU in diesem Format zurück, ohne zusätzlichen Text:
+    
+    Frage 1: <Fragetext>
+    A - <Option A>
+    B - <Option B>
+    C - <Option C>
+    D - <Option D>
+    
+    Frage 2: <…>
+    A - <…>
+    B - <…>
+    C - <…>
+    D - <…>
+    
+    Frage 3: <…>
+    A - <…>
+    B - <…>
+    C - <…>
+    D - <…>
+    
+    Frage 4: <…>
+    A - <…>
+    B - <…>
+    C - <…>
+    D - <…>
+    
+    ANTWORT-SCHLUESSEL===
+    <A/B/C/D>
+    <A/B/C/D>
+    <A/B/C/D>
+    <A/B/C/D>"""
+
 
 
 def get_prompt_by_user_level(user_page_text, user_page_title, user_level):
@@ -22,9 +63,12 @@ def get_prompt_by_user_level(user_page_text, user_page_title, user_level):
                     Titel: {user_page_title}
                     Erklärung: (4–6 sehr kurze Sätze als ein kurzer Absatz)
                     Analogie: (1 kurzer Satz)
+
                     Kernaussagen:
                     (3 sehr einfache Stichpunkte)
                     Quelle: Wikipedia — {user_page_title}
+
+                    Wichtig: Baue eine newline (\n) in den Ausgabestring vor folgende Wörter ein: Erklärung, Analogie, Kernaussagen, Quelle
 
                     ARTIKEL:
                     <<<
@@ -125,17 +169,57 @@ def get_prompt_by_user_level(user_page_text, user_page_title, user_level):
     return prompts[user_level]
 
 
-def open_ai(user_page_text, user_page_title, user_level):
+def create_ai_response(prompt, quiz):
     client = OpenAI(
         api_key=""
     )
 
+    if quiz == 'no':
+        response = client.responses.create(
+            model="gpt-5-nano",
+            instructions=OPEN_AI_COMMON_INSTRUCTION,
+            input=prompt
+        )
+
+        # Slim text to 80 elements per row
+        result_slim = textwrap.fill(response.output_text, width=80, break_long_words=False)
+
+        #return response.output_text
+        return result_slim
+
+    else:
+        response = client.responses.create(
+            model="gpt-5-nano",
+            instructions=OPEN_AI_QUIZ_INSTRUCTION,
+            input=prompt
+        )
+
+        result = response.output_text
+        quiz_text , solutions = result.split('ANTWORT-SCHUESSEL===')
+        solutions_as_list = solutions.split('\n')
+
+        return quiz_text, solutions_as_list[1:]
+
+
+def open_ai(user_page_text, user_page_title, user_level):
+
     prompt_by_user_level = get_prompt_by_user_level(user_page_text, user_page_title, user_level)
+    response = create_ai_response(prompt_by_user_level, quiz='no')
 
-    response = client.responses.create(
-        model="gpt-5-nano",
-        instructions=OPEN_AI_COMMON_INSTRUCTION,
-        input=prompt_by_user_level
-    )
+    return response
 
-    return response.output_text
+
+def create_quiz(text_edited_by_ai):
+
+    quiz_prompt = f"""Erzeuge auf Basis der folgenden ZUSAMMENFASSUNG ein Quiz mit genau 4 Multiple-Choice-Fragen
+            zum Thema des Textes. Nutze ausschließlich Informationen aus der ZUSAMMENFASSUNG.
+            Passe Stil und Schwierigkeit an das Niveau der ZUSAMMENFASSUNG an.
+            
+            ZUSAMMENFASSUNG:
+            <<<
+            {text_edited_by_ai}
+            >>>"""
+
+    multiple_choice_quiz_text , answers = create_ai_response(quiz_prompt, quiz='yes')
+
+    return multiple_choice_quiz_text , answers
