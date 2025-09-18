@@ -1,16 +1,3 @@
-""" GitHub Repository https://github.com/vlood-hub/sixAI_wiki_project.git """
-
-### Features ###
-# Error Handling
-# AI Integration
-# GUI guided user communication
-# Smart Search
-
-### packages to install: ###
-#   - pip install wikipedia
-#   - pip install openai
-#   - pip install pygame
-
 ####################################################################
 ############################# Code #################################
 ####################################################################
@@ -49,8 +36,8 @@ def main():
 
         # modem dial-up
         pygame.mixer.init()
-        #pygame.mixer.music.load("modem.mp3")
-        #pygame.mixer.music.play(-1)
+        pygame.mixer.music.load("modem.mp3")
+        pygame.mixer.music.play(-1)
         text_edited_by_ai = open_sixAi.open_ai(wikipedia_text, wikipedia_title, level)
         pygame.mixer.music.stop()
         print(textwrap.fill(text_edited_by_ai, width = 80))
@@ -115,3 +102,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
